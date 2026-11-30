@@ -1,4 +1,4 @@
-# Rapor Mental & Perkembangan Santri — Pondok Modern Al-Jauhar Tungkaran
+# Rapor Mental & Perkembangan Santri — Pondok Pesantren Al-Jauhar Tungkaran
 
 Aplikasi web untuk mengisi rapor mental dan aktivitas santri. Guru cukup mengisi nilai **B / S / K / KS**; aplikasi otomatis:
 

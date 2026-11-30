@@ -194,7 +194,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 64px}
     <div class="badge"><img src="emblem.png" alt="Logo Pondok Pesantren Al-Jauhar"></div>
     <div>
       <h1>Rapor Mental &amp; Perkembangan Santri</h1>
-      <p>Pondok Modern Al-Jauhar · Tungkaran, Martapura, Kalimantan Selatan</p>
+      <p>Pondok Pesantren Al-Jauhar · Tungkaran, Martapura, Kalimantan Selatan</p>
     </div>
   </div>
   <nav class="tabs" aria-label="Tampilan">
@@ -439,7 +439,7 @@ function trk(a,b){return `<div class="trk">${a!=null?`<i class="a" style="width:
 function secTable(s,x){return `<table class="rt"><thead><tr><th class="c">No</th><th>Aspek</th><th class="c">Sem I</th><th class="c">Sem II</th><th>Perkembangan</th></tr></thead><tbody>
  ${x.items.map((it,i)=>{const v=s.n[x.k+i]||[];const a=num(v[0]),b=num(v[1]);return `<tr><td class="n c">${i+1}</td><td>${esc(it)}</td><td class="c">${scH(v[0])}</td><td class="c">${scH(v[1])}</td><td><div style="display:flex;align-items:center;gap:8px">${trk(a,b)}${arrow(a,b)}</div></td></tr>`}).join('')}
  <tr><td></td><td><b>Rata-rata</b></td><td class="c"><b>${fmt(secAvg(s,x,0))}</b></td><td class="c"><b>${fmt(secAvg(s,x,1))}</b></td><td>${arrow(secAvg(s,x,0),secAvg(s,x,1))}</td></tr></tbody></table>`}
-function kop(){return `<div class="kop"><img src="logo.png" alt="Logo Al-Jauhar"><div class="t"><div class="a">PONDOK PESANTREN</div><div class="b">Pondok Modern Al-Jauhar</div><div class="c">Tungkaran, Martapura, Kabupaten Banjar, Kalimantan Selatan</div></div><div class="sp"></div></div>`}
+function kop(){return `<div class="kop"><img src="logo.png" alt="Logo Al-Jauhar"><div class="t"><div class="a">PONDOK PESANTREN</div><div class="b">Al-Jauhar</div><div class="c">Tungkaran, Martapura, Kabupaten Banjar, Kalimantan Selatan</div></div><div class="sp"></div></div>`}
 const foot=(s,n)=>`<div class="foot"><span>Rapor Mental &amp; Aktivitas Santri · ${esc(s.bio.nama||'')}</span><span>Halaman ${n} dari 4</span></div>`;
 
 function renderRapor(){
@@ -478,7 +478,7 @@ function renderRapor(){
   <div style="text-align:right;font-size:12.5px;margin-top:18px">${esc(SET.tempat||'')}, ${esc(tgl)}</div>
   <div class="ttd"><div>Wali Santri<div class="sg"></div><span class="nm">${esc(b.ayah||b.ibu||b.ortu||'.............................')}</span></div>
    <div>Wali Kelas<div class="sg"></div><span class="nm">${esc(b.waliKelas||'.............................')}</span></div>
-   <div>Pimpinan Pondok Modern<br>Al-Jauhar Tungkaran<div class="sg" style="height:46px"></div><span class="nm">${esc(SET.pimpinan)}</span></div></div>
+   <div>Pimpinan Pondok Pesantren<br>Al-Jauhar Tungkaran<div class="sg" style="height:46px"></div><span class="nm">${esc(SET.pimpinan)}</span></div></div>
   ${foot(s,4)}</div>
  </div></div>`;
  $('#x-pdf').onclick=()=>exportDoc('pdf');if($('#x-print'))$('#x-print').onclick=()=>{charts.forEach(c=>c.resize());window.print()};$('#x-png').onclick=()=>exportDoc('png');

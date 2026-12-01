@@ -1,8 +1,8 @@
 # Rapor Mental & Perkembangan Santri — Pondok Pesantren Al-Jauhar Tungkaran
 
-Aplikasi web untuk mengisi rapor mental dan aktivitas santri. Guru cukup mengisi nilai **B / S / K / KS**; aplikasi otomatis:
+Aplikasi web untuk mengisi rapor mental dan aktivitas santri. Guru cukup mengisi nilai **BS / B / S / K / KS**; aplikasi otomatis:
 
-- mengubah huruf menjadi angka (B = 90, S = 75, K = 60, KS = 45 — bisa diubah di **Pengaturan**),
+- mengubah huruf menjadi angka (BS = 95, B = 90, S = 75, K = 60, KS = 45 — bisa diubah di **Pengaturan**),
 - menampilkan grafik per bidang dan grafik radar 15 aspek mental kepribadian,
 - menyusun catatan perkembangan untuk wali santri,
 - membuat lembar rapor 4 halaman yang bisa **dicetak**, diunduh sebagai **PDF**, atau **gambar PNG** untuk dikirim lewat WhatsApp.

@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f5f1,#07140d);--card:light-dark(#ffffff,#0f2218);--ink:light-dark(#14231a,#e6efe8);--mute:light-dark(#5b6b60,#9db3a4);
 --line:light-dark(#dde4dc,#1f3a2a);--g:#0b4d2b;--g2:#13703f;--gold:#b8902f;--gold2:#e9d9a8;--red:#b3261e;
---cB:#13703f;--cS:#b8902f;--cK:#d9822b;--cKS:#b3261e}
+--cBS:#0b4d2b;--cB:#2e8b57;--cS:#b8902f;--cK:#d9822b;--cKS:#b3261e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
@@ -73,7 +73,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 64px}
 .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:14px}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 .chip{font-style:normal;display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:6px;color:#fff;font-weight:700;font-size:13px}
-.cB{background:var(--cB)}.cS{background:var(--cS)}.cK{background:var(--cK)}.cKS{background:var(--cKS)}.c-{background:#c9d1ca;color:#4b5a50}
+.cBS{background:var(--cBS)}.cB{background:var(--cB)}.cS{background:var(--cS)}.cK{background:var(--cK)}.cKS{background:var(--cKS)}.c-{background:#c9d1ca;color:#4b5a50}
 .rows{display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 18px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .row.three{grid-template-columns:minmax(0,1fr) auto auto auto}
@@ -84,7 +84,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 64px}
 .seg button{width:44px;height:40px;border:0;border-left:1px solid var(--line);background:transparent;font-weight:700;font-size:14px;color:var(--mute)}
 .seg button:first-child{border-left:0}
 .seg button.on{color:#fff}
-.seg button.on[data-v=B]{background:var(--cB)}.seg button.on[data-v=S]{background:var(--cS)}.seg button.on[data-v=K]{background:var(--cK)}.seg button.on[data-v=KS]{background:var(--cKS)}
+.seg button.on[data-v=BS]{background:var(--cBS)}.seg button.on[data-v=B]{background:var(--cB)}.seg button.on[data-v=S]{background:var(--cS)}.seg button.on[data-v=K]{background:var(--cK)}.seg button.on[data-v=KS]{background:var(--cKS)}
 .hd{display:none;font-size:12px;font-weight:700;color:var(--mute)}
 .secHead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
 .prog{font-size:13px;color:var(--mute);white-space:nowrap}
@@ -99,8 +99,8 @@ main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 64px}
 .dlg{background:var(--card);border-radius:16px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto}
 .dlg h3{margin:0 0 10px;font-size:22px}
 .dlg .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.maprow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.maprow label{font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:4px}
+.maprow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:520px){.maprow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.maprow label{font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:4px;justify-content:space-between}
 .empty{text-align:center;padding:60px 16px}
 .empty img{width:150px;opacity:.95}
 /* ---------- LEMBAR RAPOR (selalu kertas putih) ---------- */
@@ -229,8 +229,8 @@ main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 64px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const LET=['B','S','K','KS'];
-const LBL={B:'Baik',S:'Sedang',K:'Kurang',KS:'Kurang Sekali'};
+const LET=['BS','B','S','K','KS'];
+const LBL={BS:'Baik Sekali',B:'Baik',S:'Sedang',K:'Kurang',KS:'Kurang Sekali'};
 const SEC=[
  {k:'A',t:'Mental Kepribadian',s:'Mental',items:['Kepondokmodernan','Dedikasi','Kedewasaan','Inisiatif','Komunikasi','Daya Tanggap/Kepekaan','Ketaatan','Bacaan Quran/Hafalan','Kepemimpinan','Motivasi/Kemauan','Kesehatan','Disiplin','Ibadah','Sopan-Santun','Kesegeraan']},
  {k:'C',t:'Kepramukaan',s:'Pramuka',items:['Keaktifan','Kecakapan','Kerajinan','Keterampilan','Nilai Ujian Kepramukaan']},
@@ -246,7 +246,7 @@ const TIP_S={C:'lebih aktif dan rajin mengikuti latihan pramuka setiap pekan',DA
 const KL_DEF=[['1','Kelas 1'],['1i','Kelas 1 Intensif'],['2','Kelas 2'],['3','Kelas 3'],['3i','Kelas 3 Intensif'],['4','Kelas 4'],['5','Kelas 5'],['6','Kelas 6']];
 const KL_IDS=KL_DEF.map(x=>x[0]);const klName=k=>(KL_DEF.find(x=>x[0]===k)||[,''])[1];
 const BIO=[['nama','Nama lengkap','text'],['panggilan','Nama panggilan','text'],['nis','NIS','text'],['nisn','NISN','text'],['tempatLahir','Tempat lahir','text'],['tglLahir','Tanggal lahir','date'],['jk','Jenis kelamin','select',['','Laki-laki','Perempuan']],['goldar','Golongan darah','select',['','A','B','AB','O']],['anakKe','Anak ke-','text'],['tingkat','Kelas','select',[['','—'],...KL_DEF]],['rombel','Rombel / lokal (A, B, C…)','text'],['kamar','Kamar / asrama','text'],['tahunAjaran','Tahun ajaran','text'],['tglMasuk','Tanggal masuk pondok','date'],['asalSekolah','Asal sekolah','text'],['waliKelas','Wali kelas','text'],['ayah','Nama ayah','text'],['kerjaAyah','Pekerjaan ayah','text'],['ibu','Nama ibu','text'],['kerjaIbu','Pekerjaan ibu','text'],['ortu','Orang tua / wali (jika tidak dibedakan)','text'],['kerjaOrtu','Pekerjaan orang tua / wali','text'],['hpWali','No. HP wali santri','tel'],['alamat','Alamat lengkap','textarea']];
-const DEF_SET={map:{B:90,S:75,K:60,KS:45},pimpinan:'KH. Ruhul Jihad Fisabililah, MIRKH',tempat:'Tungkaran',tanggal:'',tahunAjaran:'1448 H / 2026 M'};
+const DEF_SET={map:{BS:95,B:90,S:75,K:60,KS:45},pimpinan:'KH. Ruhul Jihad Fisabililah, MIRKH',tempat:'Tungkaran',tanggal:'',tahunAjaran:'1448 H / 2026 M'};
 
 let SET=JSON.parse(JSON.stringify(DEF_SET));
 let LIST=[];let CUR=null;let MODE='loading';
@@ -271,7 +271,7 @@ const overall=(s,sem)=>avg(SEC.map(x=>secAvg(s,x,sem)));
 const pv=(s,i,li)=>num((s.p[i]||[])[li]);
 const pidLang=(s,li)=>avg(PID.map((_,i)=>pv(s,i,li)));
 const latest=s=>SEC.some(x=>x.items.some((_,i)=>(s.n[x.k+i]||[])[1]))?1:0;
-function toLet(x){if(x==null)return null;const m=SET.map;const t1=(m.B+m.S)/2,t2=(m.S+m.K)/2,t3=(m.K+m.KS)/2;return x>=t1?'B':x>=t2?'S':x>=t3?'K':'KS'}
+function toLet(x){if(x==null)return null;const m=SET.map;const t0=(m.BS+m.B)/2,t1=(m.B+m.S)/2,t2=(m.S+m.K)/2,t3=(m.K+m.KS)/2;return x>=t0?'BS':x>=t1?'B':x>=t2?'S':x>=t3?'K':'KS'}
 const fmt=x=>x==null?'–':(Math.round(x*10)/10).toLocaleString('id-ID');
 const joinID=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' dan '+a[a.length-1];
 const fdate=v=>{if(!v)return '';const d=new Date(v+'T00:00');return isNaN(d)?v:d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
@@ -284,14 +284,15 @@ function itemName(sec,i){const it=sec.items[i].split('/')[0].trim().toLowerCase(
 function makeNote(s){
  const L=latest(s),sem=['I','II'][L],nm=nick(s),an='Ananda'+(nm?' '+nm:''),ta=s.bio.tahunAjaran||SET.tahunAjaran;
  const oL=overall(s,L),o1=overall(s,0);
- if(oL==null)return ['Catatan perkembangan akan tersusun otomatis setelah nilai B/S/K/KS diisi pada tab Isi Data.'];
+ if(oL==null)return ['Catatan perkembangan akan tersusun otomatis setelah nilai BS/B/S/K/KS diisi pada tab Isi Data.'];
  const P=[];
  let p=`Alhamdulillah, pada Semester ${sem}${ta?' Tahun Ajaran '+ta:''}, ${an} memperoleh rata-rata nilai ${fmt(oL)} dengan predikat ${LBL[toLet(oL)]}.`;
  if(L===1&&o1!=null){const d=oL-o1;p+=Math.abs(d)<1?` Capaian ini relatif stabil dibandingkan Semester I (${fmt(o1)}).`:d>0?` Nilai ini naik ${fmt(d)} poin dari Semester I (${fmt(o1)}), sebuah perkembangan yang patut disyukuri.`:` Nilai ini turun ${fmt(-d)} poin dari Semester I (${fmt(o1)}), sehingga perlu perhatian dan dukungan bersama.`}
  P.push(p);
  const secs=SEC.map(x=>({x,a:secAvg(s,x,L)})).filter(z=>z.a!=null).sort((a,b)=>b.a-a.a);
- const good=[];SEC.forEach(x=>x.items.forEach((_,i)=>{if((s.n[x.k+i]||[])[L]==='B')good.push(itemName(x,i))}));
+ const good=[],best=[];SEC.forEach(x=>x.items.forEach((_,i)=>{const v=(s.n[x.k+i]||[])[L];if(v==='BS')best.push(itemName(x,i));else if(v==='B')good.push(itemName(x,i))}));
  if(secs.length){let q=`Kekuatan utama Ananda tampak pada bidang ${secs[0].x.t} (rata-rata ${fmt(secs[0].a)}).`;
+  if(best.length)q+=` Aspek yang bernilai Baik Sekali: ${joinID(best.slice(0,6))}${best.length>6?', serta beberapa aspek lainnya':''}. MasyaAllah, pertahankan!`;
   if(good.length)q+=` Aspek yang sudah baik antara lain ${joinID(good.slice(0,6))}${good.length>6?', serta beberapa aspek lainnya':''}.`;P.push(q)}
  if(L===1){const up=[],dn=[];SEC.forEach(x=>x.items.forEach((_,i)=>{const a=sv(s,x.k+i,0),b=sv(s,x.k+i,1);if(a!=null&&b!=null){if(b>a)up.push(itemName(x,i));else if(b<a)dn.push(itemName(x,i))}}));
   let q='';if(up.length)q+=`Dibanding semester sebelumnya, Ananda menunjukkan peningkatan pada ${joinID(up.slice(0,6))}.`;
@@ -375,9 +376,9 @@ function renderAll(){renderPick();const v=view();$('#v-isi').hidden=v!=='isi';$(
 window.addEventListener('hashchange',renderAll);
 $('#b-add').onclick=()=>{const s=blank();LIST.push(s);CUR=s.id;persist(s);location.hash='#isi';renderAll();setTimeout(()=>$('#f-nama')?.focus(),50)};
 $('#b-del').onclick=async()=>{const s=cur();if(!s)return;if(await ask(`Hapus data rapor "${s.bio.nama||'tanpa nama'}"? Data yang dihapus tidak bisa dikembalikan.`)){await remove(s.id);CUR=vis()[0]?.id||null;renderAll();toast('Data santri dihapus')}};
-$('#b-sample').onclick=()=>{const s=sample();LIST.push(s);if(KLS!=='all'){KLS=s.bio.tingkat;saveKls()}CUR=s.id;persist(s);renderAll();toast('Contoh data dimuat dari rapor yang difoto')};
+$('#b-sample').onclick=()=>{const s=sample();LIST.push(s);if(KLS!=='all'){KLS=s.bio.tingkat;saveKls()}CUR=s.id;persist(s);renderAll();toast('Contoh data dimuat')};
 
-function emptyState(where){return `<div class="card empty"><img src="logo.png" alt=""><h2>Belum ada data santri${KLS&&KLS!=='all'?' di '+klName(KLS):''}</h2><p class="sub">Tambahkan santri baru, lalu isi biodata dan nilai B/S/K/KS. Rapor, grafik, dan catatan perkembangan tersusun otomatis.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" type="button" onclick="document.getElementById('b-add').click()">+ Santri baru</button><button class="btn" type="button" onclick="document.getElementById('b-sample').click()">Muat contoh data</button></div></div>`}
+function emptyState(where){return `<div class="card empty"><img src="logo.png" alt=""><h2>Belum ada data santri${KLS&&KLS!=='all'?' di '+klName(KLS):''}</h2><p class="sub">Tambahkan santri baru, lalu isi biodata dan nilai BS/B/S/K/KS. Rapor, grafik, dan catatan perkembangan tersusun otomatis.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" type="button" onclick="document.getElementById('b-add').click()">+ Santri baru</button><button class="btn" type="button" onclick="document.getElementById('b-sample').click()">Muat contoh data</button></div></div>`}
 
 /* ---------- ISI DATA ---------- */
 const segH=(key,idx,val)=>`<div class="seg" data-k="${key}" data-i="${idx}">${LET.map(l=>`<button type="button" data-v="${l}" class="${val===l?'on':''}" aria-pressed="${val===l}" title="${LBL[l]}">${l}</button>`).join('')}</div>`;
@@ -531,7 +532,7 @@ $('#b-set').onclick=()=>{dialog(`<h3>Pengaturan rapor</h3><p class="hint" style=
  <p class="hint">Kosongkan tanggal agar memakai tanggal hari ini.</p>
  <div class="acts"><button class="btn" type="button" id="m-no">Batal</button><button class="btn pri" type="button" id="m-ok">Simpan</button></div>`);
  $('#m-no').onclick=closeDlg;$('#m-ok').onclick=()=>{const mp={};for(const l of LET){const v=parseFloat($('#m-'+l).value);if(isNaN(v)){toast('Nilai '+l+' harus angka');return}mp[l]=v}
-  if(!(mp.B>mp.S&&mp.S>mp.K&&mp.K>mp.KS)){toast('Urutan harus B > S > K > KS');return}
+  if(!(mp.BS>mp.B&&mp.B>mp.S&&mp.S>mp.K&&mp.K>mp.KS)){toast('Urutan harus BS > B > S > K > KS');return}
   SET={...SET,map:mp,pimpinan:$('#m-pim').value,tempat:$('#m-tmp').value,tanggal:$('#m-tgl').value,tahunAjaran:$('#m-ta').value.trim()};saveSet();closeDlg();renderAll();toast('Pengaturan disimpan')}};
 $('#b-backup').onclick=()=>{dialog(`<h3>Cadangan data</h3><p>Simpan semua data santri (termasuk foto) ke satu berkas .json, atau pulihkan dari berkas cadangan.</p>
  <p class="hint">Data saat ini ${MODE==='db'?'tersimpan di akun Claude Anda dan bisa dibuka dari perangkat lain.':'hanya tersimpan di peramban perangkat ini — buat cadangan secara rutin.'}</p>

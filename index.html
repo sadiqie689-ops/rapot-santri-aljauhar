@@ -92,6 +92,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 64px}
 .pel{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;gap:10px;align-items:center}
 .pel b{font-size:12px;color:var(--mute)}
 .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px}.flags label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer}.flags input{flex:none;width:20px;height:20px;accent-color:var(--g)}
+.semh{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:18px;margin:14px 0 4px;color:light-dark(var(--g),#cfe6d6);padding:6px 12px;background:light-dark(#eef3ec,#13281c);border-radius:8px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#14231a;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90vw;font-size:15px}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -153,6 +154,7 @@ main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 64px}
 .rt th.c,.rt td.c{text-align:center}
 .rt td{padding:5px 8px;border-bottom:1px solid #e4eae3;vertical-align:middle}
 .rt tr:nth-child(even) td{background:#f8faf7}
+.rt th[rowspan]{vertical-align:middle}.rt thead tr+tr th{background:#13703f;font-size:11.5px;padding:4px 6px}.rt th.s2{background:#0b4d2b}.rt td.s2{background:#f1f6ef!important}.pidt .sc b{font-size:11.5px}.lt{font-size:11px;color:#5b6b60}
 .rt td.n{width:28px;color:#7c8a80}
 .sc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .sc .chip{min-width:26px;height:20px;font-size:11.5px}
@@ -256,11 +258,11 @@ const saveKls=()=>{try{localStorage.setItem('rapor-aljauhar-kls',KLS)}catch(e){}
 const kelasStr=s=>{const t=s.bio.tingkat,r=(s.bio.rombel||'').trim();if(!t)return s.bio.kelas||'';return /i$/.test(t)?klName(t).replace('Kelas ','')+(r?' '+r:''):t+r};
 const kIdx=s=>{const i=KL_IDS.indexOf(String(s.bio.tingkat||''));return i<0?99:i};
 const vis=()=>LIST.filter(s=>KLS==='all'||String(s.bio.tingkat||'')===KLS).sort((a,b)=>kIdx(a)-kIdx(b)||(a.bio.rombel||'').localeCompare(b.bio.rombel||'')||(a.bio.nama||'').localeCompare(b.bio.nama||''));
-function fillPct(s){let f=0,t=0;SEC.forEach(x=>x.items.forEach((_,i)=>{const v=s.n[x.k+i]||[];t+=2;f+=(v[0]?1:0)+(v[1]?1:0)}));PID.forEach((_,i)=>{const v=s.p[i]||[];t+=3;f+=(v[0]?1:0)+(v[1]?1:0)+(v[2]?1:0)});return Math.round(f/t*100)}
+function fillPct(s){let f=0,t=0;SEC.forEach(x=>x.items.forEach((_,i)=>{const v=s.n[x.k+i]||[];t+=2;f+=(v[0]?1:0)+(v[1]?1:0)}));[0,1].forEach(sem=>PID.forEach((_,i)=>{const v=pidRow(s,i,sem);t+=3;f+=(v[0]?1:0)+(v[1]?1:0)+(v[2]?1:0)}));return Math.round(f/t*100)}
 let db=null,col=null,baseDoc=null,dl=null;
 const charts=[];
 
-const blank=()=>({id:newId(),bio:{tingkat:KLS==='all'?'':KLS},foto:'',n:{},p:{},pel:{besar:[0,0],sedang:[0,0],kecil:[0,0]},pres:['',''],flags:{},rv:0,catatan:'',upd:Date.now()});
+const blank=()=>({id:newId(),bio:{tingkat:KLS==='all'?'':KLS},foto:'',n:{},p:{},p2:{},pel:{besar:[0,0],sedang:[0,0],kecil:[0,0]},pres:['',''],flags:{},rv:0,catatan:'',upd:Date.now()});
 const cur=()=>LIST.find(x=>x.id===CUR)||null;
 
 /* ---------- nilai ---------- */
@@ -269,8 +271,11 @@ const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((p,c)=>p+c,0
 const sv=(s,key,sem)=>num((s.n[key]||[])[sem]);
 const secAvg=(s,sec,sem)=>avg(sec.items.map((_,i)=>sv(s,sec.k+i,sem)));
 const overall=(s,sem)=>avg(SEC.map(x=>secAvg(s,x,sem)));
-const pv=(s,i,li)=>num((s.p[i]||[])[li]);
-const pidLang=(s,li)=>avg(PID.map((_,i)=>pv(s,i,li)));
+const pidRow=(s,i,sem)=>((sem?s.p2:s.p)||{})[i]||[];
+const pv=(s,i,li,sem=0)=>num(pidRow(s,i,sem)[li]);
+const pidLang=(s,li,sem=0)=>avg(PID.map((_,i)=>pv(s,i,li,sem)));
+const pidAll=(s,sem)=>avg(LANG.map((_,li)=>pidLang(s,li,sem)));
+const pidL=s=>PID.some((_,i)=>pidRow(s,i,1).some(Boolean))?1:0;
 const latest=s=>SEC.some(x=>x.items.some((_,i)=>(s.n[x.k+i]||[])[1]))?1:0;
 function toLet(x){if(x==null)return null;const m=SET.map;const t0=(m.BS+m.B)/2,t1=(m.B+m.S)/2,t2=(m.S+m.K)/2,t3=(m.K+m.KS)/2;return x>=t0?'BS':x>=t1?'B':x>=t2?'S':x>=t3?'K':'KS'}
 const fmt=x=>x==null?'–':(Math.round(x*10)/10).toLocaleString('id-ID');
@@ -305,11 +310,18 @@ function makeNote(s){
   if(RD.grade.length)q+=' '+RD.grade.join(' ');
   if(tips.length)q+=` Selain itu, Ananda disarankan untuk ${joinID(tips.slice(0,2))}.`;P.push(q)}
  else{let q='Tidak ada aspek yang bernilai Kurang. '+pickRed(s,'semangatPondok','all');if(RD.grade.length)q+=' '+RD.grade.join(' ');P.push(q)}
- const pl=LANG.map((l,li)=>({l,a:pidLang(s,li)})).filter(z=>z.a!=null);
- if(pl.length){pl.sort((a,b)=>b.a-a.a);const asp=PID.map((n,i)=>({n,a:avg(LANG.map((_,li)=>pv(s,i,li)))})).filter(z=>z.a!=null).sort((a,b)=>a.a-b.a);
-  let q=`Dalam latihan pidato (muhadharah), kemampuan terbaik Ananda ada pada pidato bahasa ${pl[0].l} (${fmt(pl[0].a)})`;
+ const PS=pidL(s);const pl=LANG.map((l,li)=>({l,li,a:pidLang(s,li,PS)})).filter(z=>z.a!=null);
+ if(pl.length){pl.sort((a,b)=>b.a-a.a);const asp=PID.map((n,i)=>({n,a:avg(LANG.map((_,li)=>pv(s,i,li,PS)))})).filter(z=>z.a!=null).sort((a,b)=>a.a-b.a);
+  let q=`Dalam latihan pidato (muhadharah) Semester ${PS?'II':'I'}, kemampuan terbaik Ananda ada pada pidato bahasa ${pl[0].l} (${fmt(pl[0].a)})`;
   if(pl.length>1&&pl[pl.length-1].a<pl[0].a)q+=`, sedangkan pidato bahasa ${pl[pl.length-1].l} (${fmt(pl[pl.length-1].a)}) masih memerlukan latihan lebih banyak`;
-  if(asp.length&&asp[0].a<(SET.map.B+SET.map.S)/2)q+=`. Aspek yang paling perlu dilatih adalah ${asp[0].n.toLowerCase()}`;P.push(q+'.')}
+  if(asp.length&&asp[0].a<(SET.map.B+SET.map.S)/2)q+=`. Aspek yang paling perlu dilatih adalah ${asp[0].n.toLowerCase()}`;q+='.';
+  if(PS){const ch=LANG.map((l,li)=>({l,a:pidLang(s,li,0),b:pidLang(s,li,1)})).filter(z=>z.a!=null&&z.b!=null);
+   const up=ch.filter(z=>z.b-z.a>=1),dn=ch.filter(z=>z.a-z.b>=1),eq=ch.filter(z=>Math.abs(z.b-z.a)<1);
+   const f=z=>`bahasa ${z.l} (${fmt(z.a)} → ${fmt(z.b)})`;
+   if(up.length)q+=` Dibanding Semester I, pidato ${joinID(up.map(f))} mengalami peningkatan.`;
+   if(dn.length)q+=` ${up.length?'Adapun':'Dibanding Semester I,'} pidato ${joinID(dn.map(f))} menurun dan perlu dilatih kembali.`;
+   if(eq.length&&!up.length&&!dn.length)q+=' Kemampuan pidato Ananda relatif stabil dibanding Semester I.'}
+  P.push(q)}
  const cnt=k=>Number((s.pel[k]||[])[L])||0;const tot=cnt('besar')+cnt('sedang')+cnt('kecil');
  const prevTot=L===1?PEL.reduce((a,[k])=>a+(Number((s.pel[k]||[])[0])||0),0):0;
  if(tot===0)P.push(prevTot>0?`Alhamdulillah, pada Semester II Ananda tidak tercatat melakukan pelanggaran, membaik dari Semester I (${prevTot} pelanggaran).`:`Alhamdulillah, Ananda tidak tercatat melakukan pelanggaran pada Semester ${sem}.`);
@@ -330,7 +342,7 @@ function redaksi(s,L){
  const g=k=>(s.n[k]||[])[L],low=v=>v==='K'||v==='KS';
  const hit=ks=>ks.filter(k=>low(g(k)));
  const cnt=k=>Number((s.pel[k]||[])[L])||0;
- const pidDis=[0,1,2].map(li=>(s.p[4]||[])[li]).filter(low);
+ const pidDis=[0,1,2].map(li=>pidRow(s,4,pidL(s))[li]).filter(low);
  const secLet=k=>{const a=secAvg(s,SEC.find(x=>x.k===k),L);return a==null?null:toLet(a)};
  const T={
   belajar:hit(['A9','DA6','DI6']),disiplin:hit(['A11','DA5','DI5']).concat(pidDis.length?['P4']:[]),
@@ -365,7 +377,7 @@ function loadLocal(){try{const d=JSON.parse(localStorage.getItem('rapor-aljauhar
 function saveSet(){if(MODE==='db')chain=chain.then(()=>baseDoc.set({set:SET})).catch(()=>{});else saveLocal()}
 async function remove(id){LIST=LIST.filter(x=>x.id!==id);if(MODE==='db')chain=chain.then(()=>col.doc(id).delete()).catch(()=>{});else saveLocal()}
 const migr=b=>{b={...(b||{})};if(!b.tingkat&&b.kelas){const k=String(b.kelas).trim();const it=/intensif/i.test(k);const m=k.replace(/intensif/i,'').trim().match(/^([1-6])\s*([A-Za-z]*)/);if(m){b.tingkat=m[1]+(it&&(m[1]==='1'||m[1]==='3')?'i':'');b.rombel=b.rombel||m[2].toUpperCase()}}return b};
-const norm=o=>({...blank(),...o,bio:migr(o.bio),n:{...(o.n||{})},p:{...(o.p||{})},pel:{besar:[0,0],sedang:[0,0],kecil:[0,0],...(o.pel||{})},pres:Array.isArray(o.pres)?o.pres:['',''],flags:{...(o.flags||{})}});
+const norm=o=>({...blank(),...o,bio:migr(o.bio),n:{...(o.n||{})},p:{...(o.p||{})},p2:{...(o.p2||{})},pel:{besar:[0,0],sedang:[0,0],kecil:[0,0],...(o.pel||{})},pres:Array.isArray(o.pres)?o.pres:['',''],flags:{...(o.flags||{})}});
 
 async function boot(){
  let done=false;const fallback=()=>{if(done)return;done=true;MODE='local';loadLocal();afterLoad();status(LIST.length?'Tersimpan di perangkat ini':'Data disimpan di perangkat ini')};
@@ -443,8 +455,8 @@ function renderIsi(){
  </div>
  ${secs[1]}${secs[2]}${secs[3]}
  <section class="card"><div class="secHead"><h2>E · Latihan pidato</h2></div>
-  <div class="rows"><div class="row three head"><span>Aspek</span>${LANG.map(l=>`<span>${l}</span>`).join('')}</div>
-  ${PID.map((it,i)=>{const v=s.p[i]||[];return `<div class="row three"><span class="lb"><small>${i+1}</small>${it}</span>${LANG.map((l,li)=>`<div class="cell"><span class="hd">${l}</span>${segH('P'+i,li,v[li])}</div>`).join('')}</div>`}).join('')}</div></section>
+  ${[0,1].map(sem=>`<h3 class="semh">Semester ${sem?'II':'I'}</h3><div class="rows"><div class="row three head"><span>Aspek</span>${LANG.map(l=>`<span>${l}</span>`).join('')}</div>
+  ${PID.map((it,i)=>{const v=pidRow(s,i,sem);return `<div class="row three"><span class="lb"><small>${i+1}</small>${it}</span>${LANG.map((l,li)=>`<div class="cell"><span class="hd">${l} · Sem ${sem?'II':'I'}</span>${segH((sem?'Q':'P')+i,li,v[li])}</div>`).join('')}</div>`}).join('')}</div>`).join('')}</section>
  <section class="card"><h2>Prestasi &amp; kegiatan santri</h2><p class="sub">Diisi manual, satu prestasi per baris.</p>
   <div class="grid2"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)">Semester I<textarea data-pres="0" rows="4" placeholder="Juara 3 Lomba Menghias Kamar">${esc(s.pres[0])}</textarea></label>
   <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)">Semester II<textarea data-pres="1" rows="4" placeholder="Juara 1 Vocal Song">${esc(s.pres[1])}</textarea></label></div></section>
@@ -453,7 +465,7 @@ function renderIsi(){
  if($('#b-nophoto'))$('#b-nophoto').onclick=()=>{s.foto='';persist(s);renderIsi()};
 }
 $('#v-isi').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const s=cur();const sg=b.parentElement;const k=sg.dataset.k,i=+sg.dataset.i,v=b.dataset.v;
- const isP=k[0]==='P';const store=isP?s.p:s.n;const key=isP?k.slice(1):k;const arr=(store[key]||[]).slice();arr[i]=arr[i]===v?'':v;store[key]=arr;
+ const isP=k[0]==='P'||k[0]==='Q';if(k[0]==='Q'&&!s.p2)s.p2={};const store=k[0]==='Q'?s.p2:isP?s.p:s.n;const key=isP?k.slice(1):k;const arr=(store[key]||[]).slice();arr[i]=arr[i]===v?'':v;store[key]=arr;
  sg.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===arr[i];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
  if(!isP){const sec=SEC.find(x=>k.startsWith(x.k)&&/^\d+$/.test(k.slice(x.k.length)));if(sec){const f=sec.items.reduce((a,_,j)=>a+((s.n[sec.k+j]||[])[0]?1:0)+((s.n[sec.k+j]||[])[1]?1:0),0);$('#pg-'+sec.k).textContent=`${f}/${sec.items.length*2} terisi`}}
  persist(s);const rb=document.querySelector(`#roster button[data-id="${s.id}"] .mt`);if(rb){const pc=fillPct(s);rb.querySelector('b').style.width=pc+'%';rb.querySelector('.pc').textContent=pc+'%'}});
@@ -478,17 +490,18 @@ function secTable(s,x){return `<table class="rt"><thead><tr><th class="c">No</th
  ${x.items.map((it,i)=>{const v=s.n[x.k+i]||[];const a=num(v[0]),b=num(v[1]);return `<tr><td class="n c">${i+1}</td><td>${esc(it)}</td><td class="c">${scH(v[0])}</td><td class="c">${scH(v[1])}</td><td><div style="display:flex;align-items:center;gap:8px">${trk(a,b)}${arrow(a,b)}</div></td></tr>`}).join('')}
  <tr><td></td><td><b>Rata-rata</b></td><td class="c"><b>${fmt(secAvg(s,x,0))}</b></td><td class="c"><b>${fmt(secAvg(s,x,1))}</b></td><td>${arrow(secAvg(s,x,0),secAvg(s,x,1))}</td></tr></tbody></table>`}
 function kop(){return `<div class="kop"><img src="logo.png" alt="Logo Al-Jauhar"><div class="t"><div class="a">PONDOK PESANTREN</div><div class="b">Al-Jauhar</div><div class="c">Tungkaran, Martapura, Kabupaten Banjar, Kalimantan Selatan</div></div><div class="sp"></div></div>`}
-const foot=(s,n)=>`<div class="foot"><span>Rapor Mental &amp; Aktivitas Santri · ${esc(s.bio.nama||'')}</span><span>Halaman ${n} dari 4</span></div>`;
+const foot=(s,n)=>`<div class="foot"><span>Rapor Mental &amp; Aktivitas Santri · ${esc(s.bio.nama||'')}</span><span>Halaman ${n} dari 5</span></div>`;
 
 function renderRapor(){
  const m=$('#v-rapor');const s=cur();charts.splice(0).forEach(c=>c.destroy());
  if(!s){m.innerHTML=emptyState();return}
- const L=latest(s);const o1=overall(s,0),o2=overall(s,1),oL=overall(s,L);const pidA=avg(LANG.map((_,li)=>pidLang(s,li)));
+ const L=latest(s);const o1=overall(s,0),o2=overall(s,1),oL=overall(s,L);const PS=pidL(s);const pidA=pidAll(s,PS),pid1=pidAll(s,0);
  const pelT=j=>PEL.reduce((a,[k])=>a+(Number((s.pel[k]||[])[j])||0),0);
  const b=s.bio;const D=[['Nama lengkap',b.nama],['Nama panggilan',b.panggilan],['NIS / NISN',[b.nis,b.nisn].filter(Boolean).join(' / ')],['Kelas',kelasStr(s)],['Tempat, tgl lahir',[b.tempatLahir,fdate(b.tglLahir)].filter(Boolean).join(', ')],['Kamar / asrama',b.kamar],['Jenis kelamin',b.jk],['Tahun ajaran',b.tahunAjaran||SET.tahunAjaran],['Gol. darah',b.goldar],['Tanggal masuk',fdate(b.tglMasuk)],['Anak ke-',b.anakKe],['Asal sekolah',b.asalSekolah],...((b.ortu&&!b.ayah&&!b.ibu)?[['Orang tua / wali',[b.ortu,b.kerjaOrtu].filter(Boolean).join(' — ')]]:[['Nama ayah',[b.ayah,b.kerjaAyah].filter(Boolean).join(' — ')],['Nama ibu',[b.ibu,b.kerjaIbu].filter(Boolean).join(' — ')]]),['No. HP wali',b.hpWali],['Wali kelas',b.waliKelas],['Alamat',b.alamat,1]];
  const tgl=SET.tanggal?fdate(SET.tanggal):new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  const note=makeNote(s);const p1=prList(s,0),p2=prList(s,1);
- const pidRows=PID.map((it,i)=>`<tr><td class="n c">${i+1}</td><td>${it}</td>${LANG.map((_,li)=>`<td class="c">${scH((s.p[i]||[])[li])}</td>`).join('')}<td class="c"><b>${fmt(avg(LANG.map((_,li)=>pv(s,i,li))))}</b></td></tr>`).join('');
+ const pidRows=PID.map((it,i)=>`<tr><td class="n c">${i+1}</td><td>${it}</td>${LANG.map((_,li)=>[0,1].map(sem=>`<td class="c${sem?' s2':''}">${scH(pidRow(s,i,sem)[li])}</td>`).join('')).join('')}</tr>`).join('');
+ const pidLangRows=LANG.map((l,li)=>{const a=pidLang(s,li,0),b2=pidLang(s,li,1);return `<tr><td>Bahasa ${l}</td><td class="c"><b>${fmt(a)}</b> ${a!=null?`<span class="lt">${LBL[toLet(a)]}</span>`:''}</td><td class="c"><b>${fmt(b2)}</b> ${b2!=null?`<span class="lt">${LBL[toLet(b2)]}</span>`:''}</td><td><div style="display:flex;align-items:center;gap:8px">${trk(a,b2)}${arrow(a,b2)}</div></td></tr>`}).join('');
  const pelRows=PEL.map(([k,l])=>`<tr><td>${l}</td><td class="c">${Number((s.pel[k]||[])[0])||'–'}</td><td class="c">${Number((s.pel[k]||[])[1])||'–'}</td></tr>`).join('');
  m.innerHTML=`<div class="rtool"><p>Lembar rapor ini tersusun otomatis dari isian. Unduh sebagai PDF untuk dicetak, atau gambar PNG untuk dikirim ke wali santri lewat WhatsApp.</p>
   <button class="btn" type="button" id="x-rv" title="Pilih variasi kalimat lain dari bank redaksi">Ganti variasi redaksi</button><button class="btn pri" type="button" id="x-pdf">Unduh PDF</button>${STANDALONE?'<button class="btn" type="button" id="x-print">Cetak</button>':''}<button class="btn gold" type="button" id="x-png">Unduh gambar PNG</button></div>
@@ -498,7 +511,7 @@ function renderRapor(){
   <div class="tiles">
    <div class="tile main"><div class="k">Nilai akhir · Semester ${['I','II'][L]}</div><div class="v">${fmt(oL)}</div><div class="s">${oL!=null?LBL[toLet(oL)]:'belum diisi'} ${L===1?arrow(o1,o2):''}</div></div>
    <div class="tile"><div class="k">Semester I</div><div class="v">${fmt(o1)}</div><div class="s">${o1!=null?LBL[toLet(o1)]:'—'}</div></div>
-   <div class="tile"><div class="k">Latihan pidato</div><div class="v">${fmt(pidA)}</div><div class="s">${pidA!=null?LBL[toLet(pidA)]:'—'}</div></div>
+   <div class="tile"><div class="k">Latihan pidato · Sem ${PS?'II':'I'}</div><div class="v">${fmt(pidA)}</div><div class="s">${pidA!=null?LBL[toLet(pidA)]:'—'} ${PS?arrow(pid1,pidA):''}</div></div>
    <div class="tile"><div class="k">Pelanggaran (I / II)</div><div class="v">${pelT(0)} / ${pelT(1)}</div><div class="s">${p1.length+p2.length} prestasi tercatat</div></div></div>
   <div class="charts"><div><div class="cbox"><canvas id="c-bar"></canvas></div><div class="cap">Rata-rata tiap bidang, Semester I dan II</div></div>
    <div><div class="cbox"><canvas id="c-radar"></canvas></div><div class="cap">Peta 15 aspek mental kepribadian — makin luas makin baik</div></div></div>
@@ -508,16 +521,22 @@ function renderRapor(){
   <div class="h3">B · Pelanggaran di Pondok</div><table class="rt"><thead><tr><th>Jenis pelanggaran</th><th class="c">Semester I</th><th class="c">Semester II</th></tr></thead><tbody>${pelRows}<tr><td><b>Jumlah</b></td><td class="c"><b>${pelT(0)}</b></td><td class="c"><b>${pelT(1)}</b></td></tr></tbody></table>
   ${foot(s,2)}</div>
  <div class="pg"><div class="h3">C · Kepramukaan</div>${secTable(s,SEC[1])}<div class="h3">D · Bahasa Arab</div>${secTable(s,SEC[2])}<div class="h3">D · Bahasa Inggris</div>${secTable(s,SEC[3])}
-  <div class="h3">E · Latihan Pidato</div><table class="rt"><thead><tr><th class="c">No</th><th>Aspek</th>${LANG.map(l=>`<th class="c">${l}</th>`).join('')}<th class="c">Rata-rata</th></tr></thead><tbody>${pidRows}
-  <tr><td></td><td><b>Rata-rata</b></td>${LANG.map((_,li)=>`<td class="c"><b>${fmt(pidLang(s,li))}</b></td>`).join('')}<td class="c"><b>${fmt(pidA)}</b></td></tr></tbody></table>${foot(s,3)}</div>
- <div class="pg"><div class="h3">Prestasi &amp; kegiatan santri</div><div class="two"><div class="box"><b style="font-size:13px">Semester I</b>${p1.length?`<ol class="pr">${p1.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p style="font-size:13px;color:#8a978e;margin:4px 0 0">Belum ada catatan prestasi.</p>'}</div>
+  ${foot(s,3)}</div>
+ <div class="pg"><div class="h3">E · Latihan Pidato — perkembangan per bahasa</div>
+  <div class="charts" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start"><table class="rt"><thead><tr><th>Bahasa</th><th class="c">Sem I</th><th class="c">Sem II</th><th>Perkembangan</th></tr></thead><tbody>${pidLangRows}
+   <tr><td><b>Rata-rata</b></td><td class="c"><b>${fmt(pid1)}</b></td><td class="c"><b>${fmt(pidAll(s,1))}</b></td><td>${arrow(pid1,pidAll(s,1))}</td></tr></tbody></table>
+   <div><div class="cbox" style="height:200px"><canvas id="c-pid"></canvas></div><div class="cap">Rata-rata pidato tiap bahasa, Semester I dan II</div></div></div>
+  <div class="h3">Rincian nilai pidato</div><table class="rt pidt"><thead><tr><th class="c" rowspan="2">No</th><th rowspan="2">Aspek</th>${LANG.map(l=>`<th class="c" colspan="2">${l}</th>`).join('')}</tr><tr>${LANG.map(()=>'<th class="c">Sem I</th><th class="c s2">Sem II</th>').join('')}</tr></thead><tbody>${pidRows}
+  <tr><td></td><td><b>Rata-rata</b></td>${LANG.map((_,li)=>[0,1].map(sem=>`<td class="c${sem?' s2':''}"><b>${fmt(pidLang(s,li,sem))}</b></td>`).join('')).join('')}</tr></tbody></table>
+  <div class="h3">Prestasi &amp; kegiatan santri</div><div class="two"><div class="box"><b style="font-size:13px">Semester I</b>${p1.length?`<ol class="pr">${p1.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p style="font-size:13px;color:#8a978e;margin:4px 0 0">Belum ada catatan prestasi.</p>'}</div>
   <div class="box"><b style="font-size:13px">Semester II</b>${p2.length?`<ol class="pr">${p2.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p style="font-size:13px;color:#8a978e;margin:4px 0 0">Belum ada catatan prestasi.</p>'}</div></div>
-  <div class="h3">Catatan perkembangan untuk wali santri</div><div class="box note">${note.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+  ${foot(s,4)}</div>
+ <div class="pg"><div class="h3">Catatan perkembangan untuk wali santri</div><div class="box note">${note.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
   <div style="text-align:right;font-size:12.5px;margin-top:18px">${esc(SET.tempat||'')}, ${esc(tgl)}</div>
   <div class="ttd"><div>Wali Santri<div class="sg"></div><span class="nm">${esc(b.ayah||b.ibu||b.ortu||'.............................')}</span></div>
    <div>Wali Kelas<div class="sg"></div><span class="nm">${esc(b.waliKelas||'.............................')}</span></div>
    <div>Pimpinan Pondok Pesantren<br>Al-Jauhar Tungkaran<div class="sg" style="height:46px"></div><span class="nm">${esc(SET.pimpinan)}</span></div></div>
-  ${foot(s,4)}</div>
+  ${foot(s,5)}</div>
  </div></div>`;
  $('#x-rv').onclick=()=>{s.rv=(s.rv||0)+1;persist(s);renderRapor();toast('Variasi redaksi diganti')};$('#x-pdf').onclick=()=>exportDoc('pdf');if($('#x-print'))$('#x-print').onclick=()=>{charts.forEach(c=>c.resize());window.print()};$('#x-png').onclick=()=>exportDoc('png');
  drawCharts(s);
@@ -529,6 +548,8 @@ function drawCharts(s){
  Chart.defaults.font.family='"Plus Jakarta Sans",sans-serif';Chart.defaults.color='#3f4f45';
  const r=v=>v==null?null:Math.round(v*10)/10;
  charts.push(new Chart($('#c-bar'),{type:'bar',plugins:[valPlugin],data:{labels:SEC.map(x=>x.s),datasets:[{label:'Semester I',data:SEC.map(x=>r(secAvg(s,x,0))),backgroundColor:'#d8c48f',borderRadius:4},{label:'Semester II',data:SEC.map(x=>r(secAvg(s,x,1))),backgroundColor:'#13703f',borderRadius:4}]},
+  options:{animation:false,devicePixelRatio:2,responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,ticks:{stepSize:25},grid:{color:'#edf1ec'}},x:{grid:{display:false}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}}}}}));
+ if($('#c-pid'))charts.push(new Chart($('#c-pid'),{type:'bar',plugins:[valPlugin],data:{labels:LANG,datasets:[{label:'Semester I',data:LANG.map((_,li)=>r(pidLang(s,li,0))),backgroundColor:'#d8c48f',borderRadius:4},{label:'Semester II',data:LANG.map((_,li)=>r(pidLang(s,li,1))),backgroundColor:'#13703f',borderRadius:4}]},
   options:{animation:false,devicePixelRatio:2,responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,ticks:{stepSize:25},grid:{color:'#edf1ec'}},x:{grid:{display:false}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}}}}}));
  const d=i=>SEC[0].items.map((_,j)=>sv(s,'A'+j,i));
  charts.push(new Chart($('#c-radar'),{type:'radar',data:{labels:RADAR,datasets:[{label:'Semester I',data:d(0),borderColor:'#b8902f',backgroundColor:'rgba(216,196,143,.25)',pointRadius:2,borderWidth:2},{label:'Semester II',data:d(1),borderColor:'#13703f',backgroundColor:'rgba(19,112,63,.22)',pointRadius:2,borderWidth:2}]},
@@ -587,6 +608,7 @@ function sample(){const s=blank();s.bio={nama:'Contoh Santri',tingkat:'1',rombel
  const DI=[['S','K'],['S','KS'],['S','KS'],['S','K'],['K','K'],['S','K'],['S','S']];
  [['A',A],['C',C],['DA',DA],['DI',DI]].forEach(([k,a])=>a.forEach((v,i)=>s.n[k+i]=v));
  [['S','K','B'],['S','S','K'],['S','S','B'],['K','K','K'],['K','S','S']].forEach((v,i)=>s.p[i]=v);
+ [['B','S','B'],['S','S','B'],['B','S','B'],['S','K','S'],['S','S','B']].forEach((v,i)=>s.p2[i]=v);
  s.pel={besar:[0,0],sedang:[0,3],kecil:[3,0]};s.pres=['Juara 3 Lomba Menghias Kamar',''];return s}
 
 renderAll();

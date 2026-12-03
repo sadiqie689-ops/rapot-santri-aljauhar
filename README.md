@@ -4,7 +4,8 @@ Aplikasi web untuk mengisi rapor mental dan aktivitas santri. Guru cukup mengisi
 
 - mengubah huruf menjadi angka (BS = 95, B = 90, S = 75, K = 60, KS = 45 — bisa diubah di **Pengaturan**),
 - menampilkan grafik per bidang dan grafik radar 15 aspek mental kepribadian,
-- menyusun catatan perkembangan untuk wali santri,
+- menyusun catatan perkembangan untuk wali santri, memakai bank redaksi pondok (21 poin penilaian, 121 variasi kalimat) yang dipilih sesuai nilai: K memakai diksi anjuran, KS memakai diksi peningkatan diri,
+- menyediakan centang **Catatan khusus perilaku** (perundungan, perkelahian, kebersihan, dll.) dan tombol **Ganti variasi redaksi**,
 - membuat lembar rapor 4 halaman yang bisa **dicetak**, diunduh sebagai **PDF**, atau **gambar PNG** untuk dikirim lewat WhatsApp.
 
 Santri dikelompokkan per kelas: Kelas 1, 1 Intensif, 2, 3, 3 Intensif, 4, 5, dan 6.
